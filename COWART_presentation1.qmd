@@ -1,0 +1,311 @@
+---
+title: "ggplot Labels"
+author: "Charles Cowart"
+format: 
+  revealjs:
+    transition: slide
+embed-resources: true
+---
+
+```{r}
+#| label: setup
+#| message: false
+
+library(tidyverse)
+library(ggrepel)
+theme_set(theme_minimal())
+```
+
+
+
+## The Problem
+
+. . .
+
+Unlabeled Data
+
+
+
+## Sample Data
+
+```{r}
+#| echo: true
+
+performance_df <- 
+  data.frame(worker = c("Luke", "Dylan", "Sally", "Jill", "Bob"),
+             performance_score = c(92, 85, 78, 95, 70),
+             hours_worked = c(42, 38, 35, 45, 30))
+performance_df
+```
+
+
+
+## Without Labels
+
+```{r}
+#| echo: true
+#| fig-align: "center"
+
+ggplot(performance_df, 
+       aes(x = worker,
+           y = performance_score)) +
+  geom_col()
+```
+
+
+
+## Problems
+
+Not horrible but can't answer:
+
+. . .
+
+- What is the exact score?
+
+. . .
+
+- What is the difference in points between the highest and lowest scores?
+
+. . .
+
+- How many workers scored above or below a specific threshold?
+
+. . .
+
+**We need labels!**
+
+
+## Basic Syntax
+
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|1-2|3|4"
+
+ggplot(data, aes(x = var1, 
+                 y = var2)) +
+  geom_xxx() +
+  geom_text(aes(label = label_var))
+```
+
+. . .
+
+Key parameters:
+
+`label` = which column contains the text (can be passed in main)
+
+`x`, `y` = positioning
+
+`size` = text size
+
+`color` = text color
+
+`hjust`, `vjust` = horizontal/vertical alignment
+
+`nudge_x`, `nudge_y` = horizontal/vertical alignment
+
+
+
+## Let's Make a Labeled Graph
+
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "|1-4|5"
+
+ggplot(performance_df, 
+       aes(x = worker,
+           y = performance_score)) +
+  geom_col() +
+  geom_text(aes(label = performance_score))
+```
+
+
+
+## What That Looks Like
+
+. . .
+
+```{r}
+ggplot(performance_df, 
+       aes(x = worker,
+           y = performance_score)) +
+  geom_col() +
+  geom_text(aes(label = performance_score))
+```
+
+. . .
+
+That's not quite right.
+
+
+
+## That's Better
+
+```{r}
+#| echo: true
+#| fig-align: "center"
+
+ggplot(performance_df, 
+       aes(x = worker,
+           y = performance_score)) +
+  geom_col() +
+  geom_text(aes(label = performance_score),
+            vjust = -.5)
+```
+
+
+
+## Other Use
+
+```{r}
+#| echo: True
+#| code-line-numbers: "|4"
+
+ggplot(performance_df, 
+       aes(x = hours_worked,
+           y = performance_score,
+           label = worker)) +
+  geom_text()
+```
+
+
+
+## More Advanced: `ggrepel`
+
+This package introduces `geom_text_repel` which will move labels slightly away from each other and points.
+```{r}
+diamonds_sm <- head(diamonds, 50)
+head(diamonds_sm, 5) |> as.data.frame()
+```
+First 50 Entries From `diamonds`
+
+
+
+##
+
+```{r}
+#| echo: true
+#| eval: false
+
+ggplot(diamonds_sm, 
+       aes(x = carat,
+           y = price,
+           color = color)) +
+  geom_point() +
+  geom_text(aes(label = cut)) +
+  scale_color_brewer(palette = "Dark2")
+```
+
+
+
+##
+
+```{r}
+ggplot(diamonds_sm, 
+       aes(x = carat,
+           y = price,
+           color = color)) +
+  geom_point() +
+  geom_text(aes(label = cut)) +
+  scale_color_brewer(palette = "Dark2")
+```
+
+
+
+##
+
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "6"
+
+ggplot(diamonds_sm, 
+       aes(x = carat,
+           y = price,
+           color = color)) +
+  geom_point() +
+  geom_text_repel(aes(label = cut)) +
+  scale_color_brewer(palette = "Dark2")
+```
+
+
+##
+
+```{r}
+ggplot(diamonds_sm, 
+       aes(x = carat,
+           y = price,
+           color = color)) +
+  geom_point() +
+  geom_text_repel(aes(label = cut)) +
+  scale_color_brewer(palette = "Dark2")
+```
+
+
+
+## Advanced Options
+
+`geom_text_repel` can also pass:
+
+- `force` = how aggressively labels overlap
+
+- `max.overlaps` = limit how many labels overlap
+
+
+
+##
+
+```{r}
+#| echo: true
+#| eval: false
+#| code-line-numbers: "6-8"
+
+ggplot(diamonds_sm, 
+       aes(x = carat,
+           y = price,
+           color = color)) +
+  geom_point() +
+  geom_text_repel(aes(label = cut),
+                  force = 10,
+                  max.overlaps = 50) +
+  scale_color_brewer(palette = "Dark2")
+```
+
+
+
+##
+
+```{r}
+ggplot(diamonds_sm, 
+       aes(x = carat,
+           y = price,
+           color = color)) +
+  geom_point() +
+  geom_text_repel(aes(label = cut),
+                  force = 10,
+                  max.overlaps = 50) +
+  scale_color_brewer(palette = "Dark2")
+```
+
+
+
+## My Learning Process
+
+. . .
+
+- This Course's Free Text
+
+. . .
+
+- R's Help Files
+
+. . .
+
+- AI (ChatGPT and Claude)
+
+
+
+
+
+
